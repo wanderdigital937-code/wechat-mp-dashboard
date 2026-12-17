@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>公众号数据看板</title>
+<style>
+  body { width: 300px; margin: 0; padding: 16px; background: #fff; color: #1f2329;
+         font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; font-size: 13px; }
+  h1 { font-size: 15px; margin: 0 0 10px; font-weight: 600; }
+  .status { padding: 10px 12px; border-radius: 8px; background: #f5f6f8; color: #5b6470; line-height: 1.6; margin-bottom: 12px; }
+  .status.ok { background: #eaf7ef; color: #15803d; }
+  .status.warn { background: #fff6e6; color: #9a6400; }
+  button { display: block; width: 100%; padding: 9px 12px; border-radius: 7px; border: 1px solid #d9dde2;
+           background: #fff; font-size: 13px; cursor: pointer; margin-top: 8px; }
+  button:hover { border-color: #07c160; color: #07c160; }
+  button.primary { background: #07c160; border-color: #07c160; color: #fff; font-weight: 600; }
+  button.primary:hover { background: #06ad56; color: #fff; }
+  .meta { color: #8a9099; font-size: 12px; margin-top: 10px; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <h1>公众号数据看板</h1>
+  <div id="status" class="status">正在检测登录状态…</div>
+  <button id="btn-collect" class="primary">一键采集近30天数据</button>
+  <button id="btn-dashboard">打开看板</button>
+  <button id="btn-open-mp">打开公众号后台</button>
+  <div class="meta" id="meta"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

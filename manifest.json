@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "公众号数据看板",
+  "version": "1.0.2",
+  "description": "一键采集公众号后台近30天数据并在本地生成分析看板（只读，不上传）。",
+  "permissions": ["storage", "tabs", "unlimitedStorage"],
+  "host_permissions": ["https://mp.weixin.qq.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "公众号数据看板",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

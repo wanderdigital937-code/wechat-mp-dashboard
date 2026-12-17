@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公众号数据看板</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1f2329; --muted: #7a8087;
+    --line: #e6e8eb; --brand: #07c160; --brand-2: #2f7cf6; --amber: #f0a020;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+  header { background: #fff; border-bottom: 1px solid var(--line); padding: 16px 28px;
+           display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 19px; margin: 0; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 15px 18px; }
+  .kpi .label { color: var(--muted); font-size: 13px; }
+  .kpi .value { font-size: 28px; font-weight: 650; margin-top: 6px; }
+  .kpi .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px 12px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 2px; font-weight: 600; }
+  .desc { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .chart { width: 100%; height: 220px; display: block; }
+  .chart.small { height: 190px; }
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 8px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; white-space: nowrap; cursor: pointer; user-select: none; }
+  th:hover { color: var(--text); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr:hover td { background: #fafbfc; }
+  .title-cell { min-width: 240px; }
+  .title-cell a { color: var(--text); text-decoration: none; }
+  .title-cell a:hover { color: var(--brand-2); text-decoration: underline; }
+  .muted { color: var(--muted); }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; background: #eef1f5; color: #5b6470; white-space: nowrap; }
+  .tag.pub { background: #eaf7ef; color: #15803d; }
+  .tag.mass { background: #eef4ff; color: #2563eb; }
+  .bar-row { display: grid; grid-template-columns: 80px 1fr 96px; gap: 10px; align-items: center; margin: 9px 0; font-size: 13px; }
+  .insights { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .insight { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fafbfc; min-width: 0; }
+  .insight .t { font-size: 12px; color: var(--muted); }
+  .insight .v { font-size: 15px; font-weight: 600; line-height: 1.45; margin-top: 6px; }
+  .insight .v .ellipsis { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .insight .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .eng-item { display: grid; grid-template-columns: 20px minmax(0, 1fr) 60px; gap: 8px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .eng-item:last-child { border-bottom: 0; }
+  .eng-rank { color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 1px; }
+  .eng-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eng-title a { color: var(--text); text-decoration: none; }
+  .eng-title a:hover { color: var(--brand-2); text-decoration: underline; }
+  .eng-meta { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+  .eng-rate { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--brand-2); }
+  .kw-tag { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #f2fbf6; color: #15803d; font-size: 12.5px; }
+  .up { color: #15803d; } .down { color: #d03b3b; }
+  .bar { height: 10px; border-radius: 6px; background: #eef1f5; overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #07c160, #54d98c); }
+  .bar-row .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .table-wrap { max-height: 560px; overflow: auto; border-top: 1px solid var(--line); }
+  .table-wrap table { min-width: 1150px; }
+  .table-wrap thead th { position: sticky; top: 0; background: #fff; z-index: 1; padding-top: 10px; box-shadow: 0 1px 0 var(--line); }
+  .toolbar { display: flex; gap: 8px; align-items: center; margin: 6px 0 10px; flex-wrap: wrap; }
+  .toolbar input { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; width: 220px; outline: none; }
+  .toolbar input:focus { border-color: var(--brand-2); }
+  .toolbar button, .range-btn { padding: 6px 12px; border: 1px solid var(--line); background: #fff; border-radius: 6px; font-size: 13px; cursor: pointer; }
+  .toolbar button.active, .range-btn.active { border-color: var(--brand); color: var(--brand); background: #f2fbf6; font-weight: 500; }
+  .range-wrap { display: flex; gap: 6px; align-items: center; }
+  .empty { color: var(--muted); font-size: 13px; padding: 18px 0; text-align: center; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding-top: 8px; }
+  .note { color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+  .primary-btn { padding: 7px 14px; border-radius: 7px; border: 1px solid var(--brand); background: var(--brand);
+                 color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .primary-btn:hover { background: #06ad56; }
+  .primary-btn:disabled { opacity: 0.6; cursor: default; }
+  .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 99;
+             display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .overlay-box { width: min(520px, 100%); background: #fff; border-radius: 12px; padding: 22px 24px;
+                 box-shadow: 0 18px 50px rgba(0,0,0,0.18); }
+  .overlay-box h3 { margin: 0 0 10px; font-size: 16px; }
+  .overlay-msg { color: var(--muted); font-size: 13px; line-height: 1.6; min-height: 22px; }
+  .overlay-bar { height: 8px; border-radius: 4px; background: #eef1f5; overflow: hidden; margin-top: 12px; }
+  .overlay-bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #07c160, #54d98c); transition: width 0.25s; }
+  .overlay-log { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.7; max-height: 120px; overflow: auto; white-space: pre-wrap; }
+  .overlay-actions { margin-top: 14px; text-align: right; }
+  @media (max-width: 900px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid2, .charts-row, .insights { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="acct-name">公众号数据看板</h1>
+    <div class="sub" id="acct-sub"></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <button class="primary-btn" id="btn-collect">采集近30天数据</button>
+    <div class="range-wrap">
+      <span class="sub" style="margin:0">统计范围</span>
+      <button class="range-btn" data-range="7">近7天</button>
+      <button class="range-btn active" data-range="30">近30天</button>
+      <button class="range-btn" data-range="all">全部</button>
+    </div>
+    <div class="sub" id="gen-at" style="margin:0"></div>
+  </div>
+</header>
+<main>
+  <div id="empty-banner" class="card" style="display:none;text-align:center;padding:36px 20px">
+    <h2 style="margin-bottom:8px">还没有采集数据</h2>
+    <div class="sub" style="margin-bottom:16px">点击右上角“采集近30天数据”开始；首次需要先登录公众号后台（脚本会自动打开登录页）。</div>
+    <button class="primary-btn" id="empty-collect-btn">开始采集</button>
+  </div>
+  <div id="app-body" style="display:none">
+  <section class="kpis">
+    <div class="kpi"><div class="label">累计关注</div><div class="value" id="k-cum">-</div><div class="hint" id="k-cum-hint"></div></div>
+    <div class="kpi"><div class="label" id="k-read-label">近30天阅读人数</div><div class="value" id="k-read">-</div><div class="hint" id="k-read-hint"></div></div>
+    <div class="kpi"><div class="label" id="k-share-label">近30天分享人数</div><div class="value" id="k-share">-</div><div class="hint" id="k-share-hint"></div></div>
+    <div class="kpi"><div class="label">已收录文章</div><div class="value" id="k-pub">-</div><div class="hint" id="k-pub-hint">发表记录篇数</div></div>
+  </section>
+
+  <section class="card">
+    <h2>核心发现</h2>
+    <div class="desc" id="desc-insights"></div>
+    <div class="insights" id="insights"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>每日阅读人数</h2>
+      <div class="desc" id="desc-read"></div>
+      <svg class="chart" id="chart-content"></svg>
+      <div class="charts-row">
+        <div><div class="desc">每日分享人数</div><svg class="chart small" id="chart-share"></svg></div>
+        <div><div class="desc">每日收藏人数</div><svg class="chart small" id="chart-collect"></svg></div>
+      </div>
+    </section>
+    <section>
+      <div class="card">
+        <h2>阅读来源分布</h2>
+        <div class="desc" id="desc-scene">各渠道阅读人数合计（同一人可能来自多个渠道）</div>
+        <div id="scene-bars"></div>
+      </div>
+      <div class="card">
+        <h2>粉丝增长</h2>
+        <div class="desc" id="desc-users"></div>
+        <svg class="chart small" id="chart-users"></svg>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>文章表现</h2>
+    <div class="desc">默认只显示近30天内发布的文章（只对这部分文章采集单篇明细：阅读、分享、在看、点赞、收藏等）。点“全部发表记录”可看更早文章，但更早文章未采集单篇明细，相关列会显示“-”，并非采集失败。</div>
+    <div class="toolbar">
+      <input id="q" placeholder="搜索标题…">
+      <button data-filter="recent" class="active">近30天文章</button>
+      <button data-filter="all">全部发表记录</button>
+      <button data-filter="mass">群发</button>
+      <button data-filter="pub">发布</button>
+      <button id="export-csv" type="button" style="margin-left:auto">导出CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table id="pub-table">
+        <thead><tr>
+          <th data-k="create_time" data-num="1">发布时间</th>
+          <th data-k="title">标题</th>
+          <th data-k="read_total" data-num="1" class="num">阅读(发表后30天)</th>
+          <th data-k="read_7d" data-num="1" class="num">近7天阅读</th>
+          <th data-k="content_read" data-num="1" class="num">内容分析阅读</th>
+          <th data-k="share_uv" data-num="1" class="num">分享</th>
+          <th data-k="wow_uv" data-num="1" class="num">在看</th>
+          <th data-k="like_uv" data-num="1" class="num">点赞</th>
+          <th data-k="collect_uv" data-num="1" class="num">收藏</th>
+          <th data-k="comment_count" data-num="1" class="num">留言</th>
+          <th data-k="reward_amount" data-num="1" class="num">赞赏(元)</th>
+          <th data-k="sent_total" data-num="1" class="num">发送人数</th>
+          <th data-k="publish_type">类型</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:8px">说明：单篇详情页的数据更新到前一天，且只统计发表后30天内的数据，平台对更早的文章不再提供该页面；内容分析（每日趋势、来源分布、阅读榜）已按月补采到账号最早发文月份，因此“全部”范围可以看到完整历史。两列阅读数口径不同，不能直接相加比较。</div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>互动率排行</h2>
+      <div class="desc">互动率 =（分享 + 在看 + 点赞 + 收藏）÷ 阅读人数；仅统计有详情数据的文章。</div>
+      <div id="eng-list"></div>
+    </section>
+    <section class="card">
+      <h2>发布时段表现</h2>
+      <div class="desc">篇均阅读优先用单篇详情阅读（发表后30天），没有时回退用内容分析阅读；括号内为篇数。</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+        <div><div class="desc">按星期</div><div id="weekday-list"></div></div>
+        <div><div class="desc">按时段</div><div id="slot-list"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>标题关键词分析</h2>
+    <div class="desc">按标题的2～3字词频粗略统计（未分词），只统计有详情数据的文章；出现满3篇的词才展示，仅供参考。</div>
+    <div id="kw-wrap"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>每日新增关注</h2>
+      <div class="desc" id="desc-new"></div>
+      <svg class="chart" id="chart-new"></svg>
+    </section>
+    <section class="card">
+      <h2>消息互动</h2>
+      <div class="desc" id="desc-msg"></div>
+      <svg class="chart small" id="chart-msg"></svg>
+    </section>
+  </div>
+  <footer id="foot"></footer>
+</div>
+  <div id="overlay" class="overlay" style="display:none">
+    <div class="overlay-box">
+      <h3 id="ov-title">正在采集近30天数据…</h3>
+      <div class="overlay-msg" id="ov-msg">准备中</div>
+      <div class="overlay-bar"><i id="ov-bar"></i></div>
+      <div class="overlay-log" id="ov-log"></div>
+      <div class="overlay-actions" id="ov-actions" style="display:none">
+        <button class="primary-btn" id="ov-close">关闭</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="app.js"></script>
+<script src="ext.js"></script>
+</body>
+</html>
